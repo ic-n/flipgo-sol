@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ClipViewAstro } from '../components/demo/demo';
+---
+
+<Layout>
+    <ClipViewAstro client:only="react" activeTab="clip" />
+</Layout>

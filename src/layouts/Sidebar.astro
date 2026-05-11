@@ -1,0 +1,126 @@
+---
+import {
+    LayoutGrid,
+    Activity,
+    Lock,
+    Radio,
+    Trophy,
+    Users,
+    Eye,
+    TrendingUp,
+} from '@lucide/astro';
+
+export interface FollowingUser {
+    id: string;
+    username: string;
+    avatarUrl: string;
+    isLive: boolean;
+    viewers: number;
+}
+
+export interface Portfolio {
+    totalBalance: string;
+    changePercent: string;
+}
+
+interface Props {
+    activeTab: string;
+    followingUsers: FollowingUser[];
+    portfolio: Portfolio;
+}
+
+const { activeTab, followingUsers, portfolio } = Astro.props;
+
+// Added 'href' to map to your src/pages files
+const navItems = [
+    { id: 'discover', label: 'Discover', icon: LayoutGrid, href: '/' },
+    { id: 'live', label: 'Live Trading', icon: Activity, href: '/live' },
+    { id: 'vaults', label: 'Vaults', icon: Lock, href: '/vaults' },
+    {
+        id: 'leaderboard',
+        label: 'Leaderboard',
+        icon: Trophy,
+        href: '/leaderboard',
+    },
+    { id: 'profile', label: 'Profile', icon: Users, href: '/profile' },
+    { id: 'dashboard', label: 'Go Live', icon: Radio, href: '/dashboard' },
+];
+---
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <a href="/">
+            <img src="/logo2.png" alt="Logo" />
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        {
+            navItems.map((item) => {
+                const Icon = item.icon;
+                // Check if this is the active tab to apply styles
+                const isActive = activeTab === item.id;
+                return (
+                    <a
+                        href={item.href}
+                        class:list={[
+                            'nav-item group',
+                            { 'nav-item-active': isActive },
+                        ]}
+                    >
+                        <span
+                            class:list={[
+                                isActive
+                                    ? 'text-brand-400'
+                                    : 'text-slate-400 group-hover:text-white',
+                            ]}
+                        >
+                            <Icon size={22} />
+                        </span>
+                        <span class="nav-label">{item.label}</span>
+                    </a>
+                );
+            })
+        }
+    </nav>
+
+    <div class="sidebar-following">
+        <div class="following-title">Following</div>
+        <div class="following-list">
+            {
+                followingUsers.map((user) => (
+                    <div class="following-item group">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <img
+                                    src={user.avatarUrl}
+                                    alt={user.username}
+                                    class="following-avatar"
+                                />
+                                {user.isLive && <div class="status-live" />}
+                            </div>
+                            <span class="following-name">{user.username}</span>
+                        </div>
+                        <div class="following-viewers">
+                            <Eye size={10} /> {(user.viewers / 1000).toFixed(1)}
+                            k
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="portfolio-card">
+            <div class="text-brand-200 mb-1 text-xs">Total Balance</div>
+            <div class="text-lg font-bold text-white">
+                {portfolio.totalBalance}
+            </div>
+            <div class="text-brand-300 mt-1 flex items-center gap-1 text-xs">
+                <TrendingUp size={12} />
+                {portfolio.changePercent} today
+            </div>
+        </div>
+    </div>
+</aside>

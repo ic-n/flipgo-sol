@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { DiscoverViewAstro } from '../components/demo/demo';
+---
+
+<Layout>
+    <DiscoverViewAstro client:only="react" activeTab="discover" />
+</Layout>

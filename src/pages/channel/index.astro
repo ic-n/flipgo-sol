@@ -1,0 +1,8 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ChannelViewAstro } from '../../components/views/ChannelView';
+---
+
+<Layout>
+    <ChannelViewAstro client:only="react" activeTab="live" />
+</Layout>

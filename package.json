@@ -1,0 +1,52 @@
+{
+    "name": "flipgo",
+    "type": "module",
+    "version": "0.0.1",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview",
+        "astro": "astro",
+        "migrate": "supabase db push",
+        "deploy-edge": "supabase functions deploy upsert-user --no-verify-jwt && supabase functions deploy manage-stream --no-verify-jwt",
+        "fmt": "prettier ./src ./package.json astro.config.mjs tsconfig.json README.md --write",
+        "test:smoke": "playwright test",
+        "test:smoke:ui": "playwright test --ui",
+        "test:smoke:headed": "playwright test --headed"
+    },
+    "dependencies": {
+        "@astrojs/check": "^0.9.6",
+        "@astrojs/react": "^4.4.2",
+        "@astrojs/starlight": "^0.37.6",
+        "@floating-ui/react": "^0.27.18",
+        "@livepeer/react": "^4.3.6",
+        "@lucide/astro": "^0.563.0",
+        "@nktkas/hyperliquid": "^0.31.0",
+        "@phantom/react-sdk": "^2.0.2",
+        "@supabase/supabase-js": "^2.98.0",
+        "@tailwindcss/vite": "^4.1.18",
+        "@tanstack/react-query": "^5.90.21",
+        "@types/md5": "^2.3.6",
+        "@types/react": "^19.2.10",
+        "@types/react-dom": "^19.2.3",
+        "astro": "^5.17.1",
+        "clsx": "^2.1.1",
+        "lightweight-charts": "^5.1.0",
+        "livepeer": "^3.5.0",
+        "lucide-react": "^0.563.0",
+        "md5": "^2.3.0",
+        "react": "^19.2.4",
+        "react-dom": "^19.2.4",
+        "sharp": "^0.34.5",
+        "sonner": "^2.0.7",
+        "starlight-theme-flexoki": "^0.2.2",
+        "tailwindcss": "^4.1.18",
+        "typescript": "^5.9.3",
+        "viem": "^2.45.2"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.58.2",
+        "prettier": "3.8.1",
+        "prettier-plugin-tailwindcss": "0.7.2"
+    }
+}

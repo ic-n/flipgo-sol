@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { DataViewAstro } from '../components/views/DataView';
+---
+
+<Layout>
+    <DataViewAstro client:only="react" activeTab="data" />
+</Layout>

@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { VaultsViewAstro } from '../components/demo/demo';
+---
+
+<Layout>
+    <VaultsViewAstro client:only="react" activeTab="vaults" />
+</Layout>

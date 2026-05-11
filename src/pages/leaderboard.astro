@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LeaderboardViewAstro } from '../components/demo/demo';
+---
+
+<Layout>
+    <LeaderboardViewAstro client:only="react" activeTab="leaderboard" />
+</Layout>

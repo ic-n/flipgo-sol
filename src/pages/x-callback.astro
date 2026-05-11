@@ -1,0 +1,34 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Connecting X account…</title>
+    <style>
+        body { margin: 0; background: #0a0f1e; color: #94a3b8; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        p { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <p id="msg">Verifying your X account…</p>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const state = params.get('state');
+        const error = params.get('error');
+
+        if (!window.opener) {
+            document.getElementById('msg').textContent = 'This page must be opened as a popup.';
+        } else if (error) {
+            window.opener.postMessage({ type: 'x-oauth-callback', error: 'cancelled' }, window.location.origin);
+            window.close();
+        } else if (code && state) {
+            window.opener.postMessage({ type: 'x-oauth-callback', code, state }, window.location.origin);
+            window.close();
+        } else {
+            document.getElementById('msg').textContent = 'Missing OAuth parameters.';
+        }
+    </script>
+</body>
+</html>

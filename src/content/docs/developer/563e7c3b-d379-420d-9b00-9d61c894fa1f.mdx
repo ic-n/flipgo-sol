@@ -1,0 +1,228 @@
+---
+title: FLIPgo 11mar Brief
+description: What we built, how it works, and where it goes.
+sidebar:
+    hidden: true
+head:
+    - tag: meta
+      attrs:
+          name: robots
+          content: noindex, nofollow
+---
+
+import {
+    Card,
+    CardGrid,
+    Badge,
+    Steps,
+    Tabs,
+    TabItem,
+} from '@astrojs/starlight/components';
+
+## What's Built
+
+<Badge text="Real data" variant="success" /> All sections below use real data
+unless noted explicitly.
+
+### Discover
+
+<Badge text="Real data" variant="success" />
+
+The landing page hero pulls from live Supabase channels (`is_live = true` users). Top traders come from the `leaderboard_entries` table joined with user profiles. Clips render from the `clips` table. All mock data eliminated — every section sources from Supabase or Hyperliquid.
+
+![Discover page](./appscreenshots/discover.png)
+
+### Streamer Channels — `/channel/<slug>`
+
+<Badge text="Real data" variant="success" />
+
+The real per-streamer experience. A viewer navigates to `/channel/username` and sees: the streamer's live Livepeer video feed, their live Hyperliquid positions (coin, size, entry, unrealised PnL updated via WebSocket), and a live chat sidebar. All three are live data — positions from Hyperliquid WS, chat from Supabase Realtime, video from Livepeer HLS.
+
+Dynamic routing works via a single static `index.astro` + Cloudflare Pages rewrite. No redeployment needed for new streamers.
+
+### Live Page — `/live`
+
+<Badge text="Partial" variant="caution" />
+
+The `/live` page is a holdover from the prototype. Stream metadata (title, viewer count, streamer identity) is still derived from the connected user's own Supabase record. Chat is now real via Supabase Realtime. The connected user's **live positions** are real — fetched from Hyperliquid via WebSocket. The scrolling profile section renders real portfolio data (spot + perp balances, vault details, trade history) for the connected wallet.
+
+This page will be retired or replaced by the channel system.
+
+![Live trading view](./appscreenshots/live-trading.png)
+
+![Stream profile section](./appscreenshots/live-trading-profile.png)
+
+### Vaults Discovery
+
+<Badge text="Real data" variant="success" />
+
+Viewers browse streamer vaults — TVL, APY, depositor count. All data is live from Hyperliquid's vault API. No deposit UI exists yet — vault deposit/withdraw is the next capital-allocation feature.
+
+![Vaults page](./appscreenshots/vaults.png)
+
+### Global Rankings
+
+<Badge text="Real data" variant="success" />
+
+The leaderboard page reads directly from the `leaderboard_entries` table joined with user profiles. Ranks are recalculated hourly by the `recalculate_user_ranks` SQL function (registration order). A PnL/volume-driven leaderboard sourced from Hyperliquid is planned for a future milestone.
+
+![Leaderboard](./appscreenshots/leaderboard.png)
+
+### Wallet Auth
+
+<Badge text="Real data" variant="success" />
+
+One click to connect — MetaMask, Coinbase Wallet, Rainbow, or any EVM wallet via Privy. On connect, a persistent Supabase email auth session is created (keyed to the wallet address). No passwords, no custody. Sessions persist across page loads via localStorage.
+
+![Wallet login](./appscreenshots/wallet-login.png)
+
+### Trader Profile
+
+<Badge text="Real data" variant="success" />
+
+Every wallet gets a public profile at `/profile/<username>`. What's real:
+
+- **Follower count** — live from `follows` table via PostgREST aggregate
+- **Global rank** — from `users.rank`, recalculated hourly
+- **Vault cards** — real TVL, APY, depositor count via `vaultDetails` (one component per vault, not inside `.map()`)
+- **Portfolio** — perp + spot balances from Hyperliquid HyperCore, plus HyperEVM token balances (WHYPE, ERC-20s via viem multicall), merged into a single asset list with chain labels
+- **Transaction history** — last 50 fills from Hyperliquid `userFills`, sorted newest first, with relative timestamps
+- **Funding history** — funding rate payments folded into the history tab
+- **Profile editing** — display name, username (with live slug preview), bio, avatar URL — RLS-protected direct Supabase write
+- **Follow / Following button** — visible to other authenticated users on public profiles
+- **Public routing** — `/profile/<slug>` resolves client-side via Cloudflare Pages rewrite; no redeploy for new users
+
+Profiles are publicly viewable without login.
+
+![Profile page](./appscreenshots/profile.png)
+
+![Edit profile modal](./appscreenshots/profile-edit.png)
+
+### Creator Dashboard — Go Live
+
+<Badge text="Real data" variant="success" />
+
+Streamers get their personal RTMP URL and stream key via the Livepeer Edge Function. Paste into OBS. Click Go Live. The platform sets `is_live = true` on the user record. Stream key is created once and reused. OBS setup guide is embedded.
+
+![Creator dashboard](./appscreenshots/creator-dashboard.png)
+
+### Clips
+
+<Badge text="Demo UI" variant="caution" />
+
+The clip viewer page reads from the `clips` table in Supabase. **Clip records exist in the schema but are not yet populated by real Livepeer recordings.** Livepeer supports automatic recording of stream sessions — the pipeline from Livepeer recordings to `clips` rows needs building.
+
+![Clips](./appscreenshots/clips.png)
+
+![Livepeer studio — active session](./appscreenshots/livepeer-studio.png)
+
+### Sidebar
+
+<Badge text="Real data" variant="success" />
+
+The sidebar shows the connected user's following list (live from `follows` join `users`) and a portfolio card (HyperCore account value). Both update on connect without page reload.
+
+### Backend — Real Users in Production
+
+<Badge text="Real data" variant="success" />
+
+Real wallet-authenticated users are registered in the production database. Each has a Privy wallet identity, a linked Supabase email auth session, and a full profile record with rank.
+
+![Supabase users table](./appscreenshots/supabase-users.png)
+
+![Supabase auth — email sessions](./appscreenshots/supabase-auth.png)
+
+---
+
+## How It Works
+
+<CardGrid>
+    <Card title="Identity" icon="seti:lock">
+        Privy handles wallet connect. On login, the wallet address is hashed into a pre-verified Supabase email auth user — no passwords, no custody. Persistent sessions in localStorage backed by refresh tokens.
+    </Card>
+    <Card title="Onchain Data" icon="seti:graphql">
+        Hyperliquid positions, vault TVL, APY, trade history, and HyperEVM token balances are fetched directly client-side. No backend proxy. Data is trustless by definition.
+    </Card>
+    <Card title="Video" icon="seti:video">
+        Livepeer handles ingest, transcoding, global CDN delivery, and automatic session recording. Streamers push RTMP from OBS. Viewers get HLS playback anywhere.
+    </Card>
+    <Card title="Live Data" icon="rss">
+        Supabase Realtime powers chat and all pub/sub between the server and every connected viewer. No socket.io — plain WebSocket channels. Tip overlays and interactive features will use the same channel infrastructure.
+    </Card>
+    <Card title="Server Logic" icon="laptop">
+        All server-side mutations (stream key creation, user upsert, rank calculation) run as Supabase Edge Functions on Deno. No Node server, no custom infrastructure to manage.
+    </Card>
+    <Card title="Routing" icon="random">
+        Astro v5 handles all routing and page shells. Dynamic routes (`/channel/<slug>`, `/profile/<slug>`) resolve client-side with Cloudflare Pages rewrites — no redeploy for new users.
+    </Card>
+</CardGrid>
+
+---
+
+## The Stack
+
+| Layer              | Technology           | Why                                                 |
+| ------------------ | -------------------- | --------------------------------------------------- |
+| **Frontend**       | Astro v5 + React 19  | SSR performance + interactive islands               |
+| **Styling**        | Tailwind CSS v4      | Zero-config, design token system                    |
+| **Auth**           | Privy                | Wallet-native, supports every major EVM wallet      |
+| **Database**       | Supabase Postgres 17 | Managed, row-level security built in                |
+| **Realtime**       | Supabase Realtime    | WebSocket pub/sub — chat, future tip overlays       |
+| **Edge Functions** | Supabase (Deno)      | Server logic without a server                       |
+| **Video**          | Livepeer             | Decentralised CDN, automatic recording, RTMP ingest |
+| **Onchain reads**  | Hyperliquid API      | Direct client-side — positions, vaults, fills       |
+| **EVM reads**      | viem (HyperEVM)      | Native + ERC-20 balances via multicall              |
+| **State**          | TanStack Query v5    | Server state cache, background refetch              |
+
+---
+
+## Revenue
+
+<Tabs>
+    <TabItem label="Phase 1 — Building">
+        None of these are live yet. UI infrastructure (Realtime channels, stream overlays, wallet connect) is in place. Monetisation hooks are the next build milestone.
+
+        | Surface | How | Take |
+        |---|---|---|
+        | **Tips & Overlays** | Viewers send tips that appear live on stream | 10% platform fee |
+        | **Paid GIFs** | Tiered paid visual effects on market events | Fixed tier pricing |
+        | **Native Swaps** | Token swaps inside the stream UI | 0.10% execution fee |
+        | **Referrals** | Exchange attribution for new account signups | Referral commission |
+    </TabItem>
+    <TabItem label="Phase 2 — Capital">
+        | Surface | How | Take |
+        |---|---|---|
+        | **Vault Performance Fees** | Viewers deposit into streamer vaults | ~2% of realised gains |
+    </TabItem>
+    <TabItem label="Phase 3 — Issuance">
+        | Surface | How | Take |
+        |---|---|---|
+        | **Creator Coins** | Curated token launches via Liquid Launch | Share of trading fees |
+        | **Trading Competitions** | Livestreamed events with live leaderboards | Hosting + sponsorships |
+    </TabItem>
+
+</Tabs>
+
+---
+
+## What's Next
+
+<Steps>
+
+1. **Tipping + overlays** — Tip intents broadcast via Supabase Realtime, animated overlays appear on stream in real time. Revenue model goes live.
+
+2. **Native trader dashboard** — Replace the HyperDash tab on profiles with a native dashboard: account value, all-time PnL, 30D chart, open positions table, drawdown/Sharpe. Built entirely on Hyperliquid API data.
+
+3. **Native swap widget** — LiFi embedded inside the stream UI. Viewers swap tokens without leaving the stream.
+
+4. **Vault deposit / withdraw** — One-click deposit into a streamer's Hyperliquid vault from the stream or profile page.
+
+5. **Mainnet + referral system** — Switch from HyperEVM testnet to mainnet. Add exchange referral attribution.
+
+</Steps>
+
+---
+
+:::note
+This page is internal. The URL is not linked from any navigation. Share only with authorised parties.
+:::

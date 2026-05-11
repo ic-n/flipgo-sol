@@ -1,0 +1,8 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { AuthCallbackAstro } from '../../components/AuthCallback';
+---
+
+<Layout>
+    <AuthCallbackAstro client:only="react" />
+</Layout>

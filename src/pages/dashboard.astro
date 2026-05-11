@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CreatorDashboardAstro } from '../components/views/CreatorDashboard';
+---
+
+<Layout>
+    <CreatorDashboardAstro client:only="react" activeTab="dashboard" />
+</Layout>
